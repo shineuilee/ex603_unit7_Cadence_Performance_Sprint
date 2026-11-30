@@ -1,0 +1,29 @@
+Limit  (cost=19337.88..19337.93 rows=20 width=158) (actual time=233.601..233.609 rows=20 loops=1)
+  Buffers: shared hit=5218 read=4852
+  ->  Sort  (cost=19337.88..19338.93 rows=420 width=158) (actual time=233.599..233.605 rows=20 loops=1)
+        Sort Key: (count(*)) DESC, s.song_id
+        Sort Method: quicksort  Memory: 26kB
+        Buffers: shared hit=5218 read=4852
+        ->  HashAggregate  (cost=19322.50..19326.70 rows=420 width=158) (actual time=233.208..233.220 rows=27 loops=1)
+              Group Key: s.song_id
+              Batches: 1  Memory Usage: 37kB
+              Buffers: shared hit=5218 read=4852
+              ->  Hash Join  (cost=339.79..19266.07 rows=11287 width=150) (actual time=2.706..230.419 rows=10040 loops=1)
+                    Hash Cond: (p.track_id = s.song_id)
+                    Buffers: shared hit=5218 read=4852
+                    ->  Bitmap Heap Scan on plays p  (cost=320.34..19216.69 rows=11287 width=4) (actual time=2.671..226.274 rows=10040 loops=1)
+                          Recheck Cond: ((user_id = 1) AND (played_at >= '2025-01-01 00:00:00'::timestamp without time zone) AND (played_at < '2026-01-01 00:00:00'::timestamp without time zone))
+                          Heap Blocks: exact=10028
+                          Buffers: shared hit=5217 read=4852
+                          ->  Bitmap Index Scan on idx_plays_user_played_at  (cost=0.00..317.52 rows=11287 width=0) (actual time=1.749..1.749 rows=10040 loops=1)
+                                Index Cond: ((user_id = 1) AND (played_at >= '2025-01-01 00:00:00'::timestamp without time zone) AND (played_at < '2026-01-01 00:00:00'::timestamp without time zone))
+                                Buffers: shared read=41
+                    ->  Hash  (cost=14.20..14.20 rows=420 width=150) (actual time=0.021..0.022 rows=27 loops=1)
+                          Buckets: 1024  Batches: 1  Memory Usage: 10kB
+                          Buffers: shared hit=1
+                          ->  Seq Scan on songs s  (cost=0.00..14.20 rows=420 width=150) (actual time=0.010..0.012 rows=27 loops=1)
+                                Buffers: shared hit=1
+Planning:
+  Buffers: shared hit=22 read=1 dirtied=2
+Planning Time: 0.831 ms
+Execution Time: 233.894 ms
