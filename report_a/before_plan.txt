@@ -1,0 +1,41 @@
+Limit  (cost=45318.58..45318.63 rows=20 width=158) (actual time=289.552..298.157 rows=20 loops=1)
+  Buffers: shared hit=15885 read=6102
+  ->  Sort  (cost=45318.58..45319.63 rows=420 width=158) (actual time=289.550..298.152 rows=20 loops=1)
+        Sort Key: (count(*)) DESC, s.song_id
+        Sort Method: quicksort  Memory: 26kB
+        Buffers: shared hit=15885 read=6102
+        ->  Finalize GroupAggregate  (cost=45117.07..45307.40 rows=420 width=158) (actual time=288.512..298.102 rows=27 loops=1)
+              Group Key: s.song_id
+              Buffers: shared hit=15882 read=6102
+              ->  Gather Merge  (cost=45117.07..45299.00 rows=840 width=158) (actual time=288.416..298.065 rows=81 loops=1)
+                    Workers Planned: 2
+                    Workers Launched: 2
+                    Buffers: shared hit=15882 read=6102
+                    ->  Partial GroupAggregate  (cost=44117.04..44202.02 rows=420 width=158) (actual time=250.638..251.456 rows=27 loops=3)
+                          Group Key: s.song_id
+                          Buffers: shared hit=15882 read=6102
+                          ->  Merge Join  (cost=44117.04..44178.15 rows=3934 width=150) (actual time=250.491..251.111 rows=3347 loops=3)
+                                Merge Cond: (p.track_id = s.song_id)
+                                Buffers: shared hit=15882 read=6102
+                                ->  Sort  (cost=44084.54..44094.38 rows=3934 width=4) (actual time=249.848..250.014 rows=3347 loops=3)
+                                      Sort Key: p.track_id
+                                      Sort Method: quicksort  Memory: 97kB
+                                      Buffers: shared hit=15880 read=6101
+                                      Worker 0:  Sort Method: quicksort  Memory: 97kB
+                                      Worker 1:  Sort Method: quicksort  Memory: 97kB
+                                      ->  Parallel Seq Scan on plays p  (cost=0.00..43849.65 rows=3934 width=4) (actual time=0.527..249.222 rows=3347 loops=3)
+                                            Filter: ((played_at >= '2025-01-01 00:00:00'::timestamp without time zone) AND (played_at < '2026-01-01 00:00:00'::timestamp without time zone) AND (user_id = 1))
+                                            Rows Removed by Filter: 996729
+                                            Buffers: shared hit=15872 read=6101
+                                ->  Sort  (cost=32.50..33.55 rows=420 width=150) (actual time=0.637..0.640 rows=27 loops=3)
+                                      Sort Key: s.song_id
+                                      Sort Method: quicksort  Memory: 26kB
+                                      Buffers: shared hit=2 read=1
+                                      Worker 0:  Sort Method: quicksort  Memory: 26kB
+                                      Worker 1:  Sort Method: quicksort  Memory: 26kB
+                                      ->  Seq Scan on songs s  (cost=0.00..14.20 rows=420 width=150) (actual time=0.605..0.610 rows=27 loops=3)
+                                            Buffers: shared hit=2 read=1
+Planning:
+  Buffers: shared hit=57 read=4
+Planning Time: 2.968 ms
+Execution Time: 298.883 ms
